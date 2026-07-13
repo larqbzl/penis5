@@ -1,0 +1,12 @@
+{
+  "stage": 1,
+  "status": "done",
+  "error": null,
+  "result": {
+    "chunk_count": 1,
+    "over_limit_count": 0
+  },
+  "progress": null,
+  "progress_message": null,
+  "updated_at": 1783956785.769564
+}

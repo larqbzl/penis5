@@ -1,0 +1,18 @@
+{
+  "stage": 11,
+  "status": "done",
+  "error": null,
+  "result": {
+    "report_path": "/home/runner/workspace/video-pipeline/output/final_for_capcut/qc_report.txt",
+    "duration_sec": 23.533333,
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "audio_channels": 2,
+    "audio_sample_rate": 48000,
+    "retried_count": 0,
+    "placeholder_count": 11,
+    "log_entries_count": 7
+  },
+  "updated_at": 1783783820.0762873
+}

@@ -1,0 +1,10 @@
+{
+  "stage": 10,
+  "status": "done",
+  "error": null,
+  "result": {
+    "final_video_path": "/home/runner/workspace/video-pipeline/output/final_for_capcut/final_video.mp4",
+    "srt_path": "/home/runner/workspace/video-pipeline/output/final_for_capcut/subtitles.srt"
+  },
+  "updated_at": 1783783819.6484325
+}

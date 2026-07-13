@@ -1,0 +1,16 @@
+{
+  "stage": 7,
+  "status": "done",
+  "error": null,
+  "result": {
+    "total": 3,
+    "completed": 3,
+    "failed": 0,
+    "processing": 0,
+    "pending": 0,
+    "total_cost_usd": 0.031905
+  },
+  "progress": null,
+  "progress_message": null,
+  "updated_at": 1783956916.4822369
+}

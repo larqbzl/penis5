@@ -1,0 +1,9 @@
+{
+  "stage": 9,
+  "status": "error",
+  "error": "ValueError: timeline.json is empty; nothing to render",
+  "result": null,
+  "progress": null,
+  "progress_message": null,
+  "updated_at": 1783956916.4871879
+}

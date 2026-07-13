@@ -1,0 +1,12 @@
+{
+  "stage": 3,
+  "status": "done",
+  "error": null,
+  "result": {
+    "chunk_count": 1,
+    "total_duration_sec": 10.495
+  },
+  "progress": null,
+  "progress_message": null,
+  "updated_at": 1783956805.9291978
+}

@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "jFdBzq5rkuwS9whWoCxLc"
+uri = "file://video-pipeline/tools/diagnostics/waveform_before_fix.png"
+type = "image"
+title = "Waveform BEFORE fix (max_pause_ms=350) — 3 visible large gaps"
+
+[[outputs]]
+id = "GYEbI_xcF_UaMLBja-gie"
+uri = "file://video-pipeline/tools/diagnostics/waveform_after_fix.png"
+type = "image"
+title = "Waveform AFTER fix (max_pause_ms=20) — gaps collapsed"

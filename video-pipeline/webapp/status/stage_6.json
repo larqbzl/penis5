@@ -1,0 +1,14 @@
+{
+  "stage": 6,
+  "status": "done",
+  "error": null,
+  "result": {
+    "prompt_count": 4,
+    "target_image_count": 5,
+    "estimated_speech_seconds": 12.06,
+    "used_text_fallback": false
+  },
+  "progress": null,
+  "progress_message": null,
+  "updated_at": 1783956819.4882488
+}

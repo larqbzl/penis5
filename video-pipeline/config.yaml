@@ -1,0 +1,227 @@
+# =============================================================================
+# config.yaml — single source of truth for the video pipeline.
+# All tunables live here. API keys/secrets are NEVER stored here — use Replit
+# Secrets (environment variables) instead.
+# =============================================================================
+
+project:
+  language: "de"          # script language (also used for whisper alignment)
+
+paths:
+  input_script: "input/script.txt"
+  stage_1_dir: "stage_1_tts_chunks"
+  stage_2_dir: "stage_2_audio_raw"
+  stage_3_dir: "stage_3_audio_stitched"
+  stage_4_dir: "stage_4_audio_trimmed"
+  stage_5_dir: "stage_5_alignment"
+  stage_6_dir: "stage_6_image_prompts"
+  stage_7_dir: "stage_7_images_raw"
+  stage_8_dir: "stage_8_timeline"
+  stage_9_dir: "stage_9_video_draft"
+  output_dir: "output/final_for_capcut"
+  logs_dir: "logs"
+
+# ---------------------------------------------------------------------------
+# Stage 1 — split script into chunks (pure logic, no API)
+# max_chunk_chars is set to 900 000 so the entire script text (up to Voicer's
+# 1 000 000-char limit) lands in a single chunk file. Voicer handles its own
+# smart text splitting internally (split_type: smart in stage 2).
+# ---------------------------------------------------------------------------
+stage_1_split:
+  max_chunk_chars: 900000
+
+# ---------------------------------------------------------------------------
+# Stage 2 — text-to-speech via Voicer API
+# API key is NOT stored here. Set it as a Replit Secret:
+#   VOICER_API_KEY
+#
+# All Voicer synthesis parameters are exposed here so they can be tuned
+# without touching code. The values below are the recommended defaults.
+# ---------------------------------------------------------------------------
+stage_2_voicer:
+  voice_id: "DQ4rTqXxHr077oQgsA9D"
+  model_id: "eleven_multilingual_v2"
+  max_chunk_length: 2500        # Voicer's internal chunk length for smart splitting
+
+  voice_settings:
+    stability: 0.5
+    similarity_boost: 0.25
+    style: 0.25
+    use_speaker_boost: true
+    speed: 1.0
+
+  # split_output is always false (one MP3, not a ZIP of parts)
+  # auto_pause inserts natural pauses between Voicer's internal chunks
+  auto_pause_enabled: true
+  auto_pause_duration: 0.4      # seconds
+  auto_pause_frequency: 1       # every N internal chunks
+
+# ---------------------------------------------------------------------------
+# Stage 3 — stitch chunk audio into one file (pure logic, uses local ffmpeg)
+# ---------------------------------------------------------------------------
+stage_3_stitch:
+  gap_ms: 150               # small silence inserted between stitched chunks
+
+# ---------------------------------------------------------------------------
+# Stage 4 — trim / near-fully remove long pauses (local audio processing)
+# Any detected pause is compressed down to max_pause_ms (near-zero), not left
+# at a "natural" length — verified visually as large gaps in the render
+# timeline, so residual pause length is capped hard.
+# ---------------------------------------------------------------------------
+stage_4_trim:
+  silence_thresh_db: -40
+  # --------------------------------------------------------------------------
+  # BASELINE — VERIFIED & APPROVED BY USER (2026-07-11). DO NOT CHANGE
+  # min_silence_len_ms / max_pause_ms / speech_pad_ms below without an
+  # explicit user request. Confirmed by ear (not just metrics) as natural
+  # sounding on a 5-sentence German test: ~135ms gaps between sentences, no
+  # clipped word endings, no choppy/stuttering artifact. Audio duration
+  # correctly shortened 8.03s -> 7.17s on that test with no speech loss.
+  #
+  # History or these values, for context:
+  #   - max_pause_ms=350 (old default) left a ~350ms dead-air block at every
+  #     compressed pause, which was audible/visible as a stutter/glitch in
+  #     the render. Dropped to 20ms (near-zero) to fix this.
+  #   - min_silence_len_ms=400 (old default) silently skipped shorter
+  #     inter-sentence gaps (e.g. ~200ms) — they were never detected, so
+  #     stage 4 never touched them and the gap. Lowered to 150ms so those
+  #     are caught too.
+  #   - speech_pad_ms must stay >0 and not be removed/zeroed — it protects
+  #     the tail of live speech/breath right next to a detected silence
+  #     boundary. Setting it too low (or removing it) reintroduces word
+  #     clipping, which is the same class of bug previously found in the
+  #     stage 8/9 "-shortest" ffmpeg-flag timeline-truncation issue. 60ms was
+  #     verified as enough padding while still leaving room to compress even
+  #     short (~200ms) pauses. If pauses ever sound clipped again, raise this
+  #     before touching max_pause_ms or min_silence_len_ms.
+  #
+  # Verify any future change with `python tools/verify_pause_trim.py` before
+  # trusting it — that script is the regression check for this logic.
+  # --------------------------------------------------------------------------
+  min_silence_len_ms: 150
+  max_pause_ms: 20
+  speech_pad_ms: 60
+
+# ---------------------------------------------------------------------------
+# Stage 5 — word-level alignment via faster-whisper (local model, no paid API)
+# ---------------------------------------------------------------------------
+stage_5_alignment:
+  model_size: "base"
+  device: "cpu"
+  compute_type: "int8"
+  language: "de"
+
+# ---------------------------------------------------------------------------
+# Stage 6 — build image prompts tied to text position (pure logic, no API)
+# ---------------------------------------------------------------------------
+stage_6_prompts:
+  chars_per_second: 15.5
+  seconds_per_slide: 2.6
+  max_image_count: 400
+  min_seconds_per_image: 2.0
+  style_suffix: ", cinematic lighting, photorealistic, highly detailed"
+
+# ---------------------------------------------------------------------------
+# Stage 7 — generate images via Atlas Cloud (replaces FastGen, which was
+# never actually wired up with a real key — only ever produced placeholders).
+# The API key is NOT stored here. Set it as a Secret via the webapp's
+# "API Keys" settings panel (same local-secrets pattern as VOICER_API_KEY):
+#   ATLAS_CLOUD_API_KEY
+#
+# Prompts come from a user-supplied numbered text file (see
+# lib/prompts_parser.py), uploaded via the webapp's "Генерация картинок"
+# section — NOT from stage 6's speech-timing-based prompts.json (that
+# integration is a later stage, explicitly out of scope here).
+#
+# The 3 style-reference images (master scene, character, typography/icons)
+# are uploaded separately via the webapp's "Референсы стиля" section and
+# stored with a permanent public URL (see lib/references.py) — Atlas
+# Cloud's own uploadMedia is NOT used for these since it is ephemeral.
+# ---------------------------------------------------------------------------
+stage_7_images:
+  # --------------------------------------------------------------------------
+  # PRICE-LOCKED — do not change model/quality/size/moderation/output_format
+  # without an explicit user request: these fields fix the per-image price.
+  # enable_sync_mode must stay false — we always use the async + polling flow.
+  # --------------------------------------------------------------------------
+  # Verified against official Atlas Cloud docs for this exact model
+  # (atlascloud.ai/models/openai/gpt-image-2-developer/edit) on 2026-07-13.
+  # These are the values the user explicitly locked for the live test —
+  # do not change without an explicit user request.
+  atlas_request:
+    model: "openai/gpt-image-2-developer/edit"
+    quality: "low"
+    size: "2048x1152"
+    moderation: "low"
+    output_format: "jpeg"       # configurable; drives the saved file extension
+    enable_sync_mode: false
+
+  # PLACEHOLDER ONLY — Atlas Cloud's API response does not include a
+  # per-request cost field (confirmed from docs: completed response only has
+  # id/status/outputs/metrics/created_at/completed_at), so this cannot be
+  # verified from the API itself. User confirmed live in the Atlas Cloud
+  # Playground (2026-07-13) for this exact model+quality("low")+size
+  # (2048x1152) with the Developer-tier -50% discount: $0.010635/image.
+  # With 3 reference images instead of 1 the real per-call price may run
+  # higher — that is expected, not a bug. Do NOT report this config value as
+  # "actual cost" in any test report — always read the real spend from the
+  # Atlas Cloud Dashboard balance after a run and report that number instead.
+  cost_per_image_usd: 0.010635
+
+  # Empirical concurrency limit — see tools/test_atlas_rate_limit.py.
+  # MUST be validated (5 -> 10 -> 20 ramp) before running a full ~350-image
+  # batch; the result is documented in README.md. Do not raise this past
+  # the last 429-free level found by that test without re-testing.
+  max_concurrent_requests: 4
+
+  poll_interval_sec: 2.5
+  poll_timeout_sec: 180
+
+  retry:
+    max_retries: 5
+    backoff_base_sec: 2.0
+    backoff_max_sec: 60.0
+    request_timeout_sec: 30
+
+# ---------------------------------------------------------------------------
+# Stage 8 — build the render timeline (pure logic, no API)
+# ---------------------------------------------------------------------------
+stage_8_timeline:
+  min_image_duration_sec: 1.0
+
+# ---------------------------------------------------------------------------
+# Stage 9 — render the draft video with ffmpeg (local subprocess call)
+# Ken Burns animation parameters are used for the randomised effect selection.
+# Individual per-frame zoom/pan values are randomised within these ranges at
+# render time using a deterministic seed derived from the image filename.
+# ---------------------------------------------------------------------------
+stage_9_video:
+  fps: 30
+  output_width: 1920         # hard-locked output resolution (16:9 Full HD)
+  output_height: 1080
+  crf: 18
+  preset: "medium"
+  # The ken_burns block is kept for reference / future manual overrides.
+  # The actual per-frame effect is chosen randomly from zoom_in, zoom_out,
+  # pan_lr, pan_rl, pan_ud, pan_du, and combo — see stage_9_render_video.py.
+  ken_burns:
+    zoom_min: 1.05       # minimum zoom magnitude for zoom_in/out effects
+    zoom_max: 1.15       # maximum zoom magnitude for zoom_in/out effects
+    pan_zoom: 1.02       # minimum zoom applied during pure pan effects
+    pan_zoom_max: 1.05   # maximum zoom applied during pure pan effects
+    combo_zoom_end_max: 1.10  # max zoom end for combo (zoom + diagonal pan)
+
+# ---------------------------------------------------------------------------
+# Stage 10 — package the final deliverable for CapCut (pure logic + ffmpeg copy)
+# ---------------------------------------------------------------------------
+stage_10_export:
+  video_filename: "final_video.mp4"
+  write_srt: true
+  srt_filename: "subtitles.srt"
+  max_chars_per_subtitle: 60
+
+# ---------------------------------------------------------------------------
+# Stage 11 — QC report (pure logic, no API)
+# ---------------------------------------------------------------------------
+stage_11_qc:
+  report_filename: "qc_report.txt"

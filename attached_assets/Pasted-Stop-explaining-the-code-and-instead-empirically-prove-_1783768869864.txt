@@ -1,0 +1,13 @@
+Stop explaining the code and instead empirically prove the silence-trimming fix works, because after your last "fix," the exact same audio artifact is still present when listening to the actual rendered output: sentence endings still get cut off, and the next sentence still starts abruptly.
+I need you to do the following, and show me the actual measured output, not a code diff:
+1. Write a small verification script that runs after stage 4 (pause trimming) and does this automatically:
+
+For every cut point (silence boundary) in the trimmed audio, measure the RMS/dB level of the audio for a 150ms window immediately before the cut and 150ms immediately after the cut.
+Print a table: cut_index | ms_before_level_dB | ms_after_level_dB | trimmed_gap_ms
+Flag any cut where the level right before the cut is still above roughly -35dB (meaning we're still cutting into actual speech/breath sound, not silence) as SUSPICIOUS — likely cutting live audio.
+
+2. Run this script on the actual current test audio (the German 3-sentence test) and paste me the real output table. I want to see actual dB numbers at actual cut points from an actual run — not a theoretical before/after code snippet.
+3. If any cuts are flagged as suspicious, that means the silence-detection threshold or window itself is still too aggressive/too tight for this specific audio, regardless of the padding logic being "correct" in theory. In that case, debug why: check what silence-detection threshold (silence_thresh or similar) and min_silence_len are actually being used, and whether they're appropriate for this specific voice's natural trailing breath/decay (which might sit around -30 to -40dB, quieter than a hard silence but louder than what the detector currently treats as noise floor).
+4. Only report back "fixed" once the verification script itself shows zero suspicious cuts on this test audio. If it still shows suspicious cuts after adjusting the threshold, iterate again automatically — don't just claim success from reading the code.
+Do not respond with a code diff explanation this time. Respond with the actual printed verification table from an actual run, plus whatever threshold values you had to change to make all cuts pass clean.
+Also — don't worry about total file size as a success metric; that's not reliable given the placeholder images compress very efficiently. Focus purely on the objective silence measurement above.

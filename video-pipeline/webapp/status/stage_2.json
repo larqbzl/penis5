@@ -1,0 +1,14 @@
+{
+  "stage": 2,
+  "status": "done",
+  "error": null,
+  "result": {
+    "task_id": "20c3c935-924e-4d03-9acb-6bc28cc08ae4",
+    "audio_bytes": 168899,
+    "text_chars": 187,
+    "chunk_files_merged": 1
+  },
+  "progress": null,
+  "progress_message": null,
+  "updated_at": 1783956800.1184154
+}

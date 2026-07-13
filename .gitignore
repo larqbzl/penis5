@@ -1,0 +1,73 @@
+# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# compiled output
+dist
+tmp
+out-tsc
+*.tsbuildinfo
+.expo
+.expo-shared
+
+# dependencies
+node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
+.DS_Store
+Thumbs.db
+
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+
+# Replit
+.cache/
+.local/
+
+# Python
+.pythonlibs/
+__pycache__/
+*.pyc
+.upm/
+
+# video-pipeline generated artifacts (kept out of git, folder structure via .gitkeep)
+video-pipeline/stage_1_tts_chunks/*.txt
+video-pipeline/stage_2_audio_raw/*.mp3
+video-pipeline/stage_3_audio_stitched/*.mp3
+video-pipeline/stage_4_audio_trimmed/*.mp3
+video-pipeline/stage_5_alignment/*.json
+video-pipeline/stage_6_image_prompts/*.json
+video-pipeline/stage_7_images_raw/*.png
+video-pipeline/stage_7_images_raw/*.json
+video-pipeline/stage_8_timeline/*.json
+video-pipeline/stage_9_video_draft/
+video-pipeline/output/final_for_capcut/*
+!video-pipeline/output/final_for_capcut/.gitkeep
+video-pipeline/logs/*.log*
+video-pipeline/.local_secrets.json
+video-pipeline/__pycache__/
+video-pipeline/**/__pycache__/

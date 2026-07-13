@@ -1,0 +1,3 @@
+- [Video pipeline pause-trim baseline](video-pipeline-pause-trim.md) — stage_4_trim config values are a user-verified baseline; don't change without explicit request.
+- [Replit proxy req.protocol quirk](replit-proxy-req-protocol.md) — Express `req.protocol` is always "http" behind Replit's proxy; use `x-forwarded-proto` (default "https") when building absolute URLs.
+- [Imported pnpm workspace with orphaned artifacts](imported-artifacts-no-workflow.md) — artifacts/*/.replit-artifact/artifact.toml can exist post-import with zero registered workflows; recovery path and what the platform does automatically.
